@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>雙人對戰猜拳 (白色版)</title>
+    <style>
+        /* 1. 全局設定 - 改為白色背景 */
+        body {
+            font-family: "Microsoft JhengHei", Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #ffffff; /* 純白背景 */
+            color: #333;
+        }
+
+        /* 2. 主容器 - 增加細微邊框，讓卡片在白色背景中突顯 */
+        .container {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            /* 調整陰影，讓它看起來浮起來，但不會太黑 */
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            border: 1px solid #f0f0f0; /* 很淡的邊框 */
+            width: 90%;
+            max-width: 500px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            color: #333;
+        }
+
+        /* 3. 對戰區域 */
+        .battle-field {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .player {
+            width: 45%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .player-name {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        /* 手勢圖案 */
+        .hand-icon {
+            font-size: 80px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 右邊玩家鏡像 */
+        #p2-icon {
+            transform: scaleX(-1); 
+        }
+
+        /* VS 文字 */
+        .vs-text {
+            font-size: 30px;
+            font-weight: 900;
+            color: #ff6b6b; /* 稍微粉一點的紅色，比較現代 */
+            font-style: italic;
+        }
+
+        /* 4. 結果顯示區 */
+        #result-banner {
+            background-color: #f7f9fc; /* 非常淡的藍灰色底 */
+            border-radius: 12px;
+            padding: 15px;
+            margin: 25px 0;
+            min-height: 24px;
+        }
+
+        #result-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* 贏家的文字特效 */
+        .winner-text {
+            color: #e67e22 !important;
+            animation: pop 0.3s ease;
+        }
+
+        /* 5. 按鈕樣式 */
+        button {
+            background-color: #333; /* 改成深黑色按鈕，搭配白色背景很有質感 */
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            background-color: #000;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        /* 6. 動畫區 */
+        .shake-left { animation: shake-left-anim 0.5s ease-in-out; }
+        .shake-right { animation: shake-right-anim 0.5s ease-in-out; }
+
+        @keyframes shake-left-anim {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(-45deg); }
+            50% { transform: rotate(0deg); }
+            75% { transform: rotate(-45deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        @keyframes shake-right-anim {
+            0% { transform: scaleX(-1) rotate(0deg); }
+            25% { transform: scaleX(-1) rotate(-45deg); }
+            50% { transform: scaleX(-1) rotate(0deg); }
+            75% { transform: scaleX(-1) rotate(-45deg); }
+            100% { transform: scaleX(-1) rotate(0deg); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.8); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>雙人猜拳對戰</h1>
+        
+        <div class="battle-field">
+            <div class="player">
+                <div class="player-name">🔵 玩家 1</div>
+                <div id="p1-icon" class="hand-icon">✊</div>
+            </div>
+
+            <div class="vs-text">VS</div>
+
+            <div class="player">
+                <div class="player-name">🔴 玩家 2</div>
+                <div id="p2-icon" class="hand-icon">✊</div>
+            </div>
+        </div>
+
+        <div id="result-banner">
+            <div id="result-text">準備開戰！</div>
+        </div>
+
+        <button onclick="playBattle()" id="battle-btn">決鬥！</button>
+    </div>
+
+    <script>
+        const options = [
+            { id: 'rock', icon: '✊', name: '石頭' },
+            { id: 'paper', icon: '🖐️', name: '布' },
+            { id: 'scissors', icon: '✌️', name: '剪刀' }
+        ];
+
+        const p1Icon = document.getElementById('p1-icon');
+        const p2Icon = document.getElementById('p2-icon');
+        const resultText = document.getElementById('result-text');
+        const btn = document.getElementById('battle-btn');
+
+        function playBattle() {
+            btn.disabled = true;
+            btn.innerText = "對決中...";
+            
+            // 重置動畫與圖示
+            p1Icon.innerText = '✊';
+            p2Icon.innerText = '✊';
+            p1Icon.className = 'hand-icon shake-left';
+            p2Icon.className = 'hand-icon shake-right';
+            
+            resultText.innerText = "剪刀...石頭...";
+            resultText.style.color = "#333";
+            resultText.classList.remove('winner-text');
+
+            setTimeout(() => {
+                const p1Index = Math.floor(Math.random() * 3);
+                const p2Index = Math.floor(Math.random() * 3);
+                const p1Choice = options[p1Index];
+                const p2Choice = options[p2Index];
+
+                p1Icon.innerText = p1Choice.icon;
+                p2Icon.innerText = p2Choice.icon;
+
+                p1Icon.classList.remove('shake-left');
+                p2Icon.classList.remove('shake-right');
+
+                let message = "";
+                
+                if (p1Index === p2Index) {
+                    message = "平手！";
+                    resultText.style.color = "#999"; 
+                } else if (
+                    (p1Choice.id === 'rock' && p2Choice.id === 'scissors') ||
+                    (p1Choice.id === 'paper' && p2Choice.id === 'rock') ||
+                    (p1Choice.id === 'scissors' && p2Choice.id === 'paper')
+                ) {
+                    message = "🏆 玩家 1 獲勝";
+                    resultText.classList.add('winner-text');
+                } else {
+                    message = "🏆 玩家 2 獲勝";
+                    resultText.classList.add('winner-text');
+                }
+
+                resultText.innerText = message;
+                btn.disabled = false;
+                btn.innerText = "再次決鬥";
+            }, 500);
+        }
+    </script>
+</body>
+</html>
